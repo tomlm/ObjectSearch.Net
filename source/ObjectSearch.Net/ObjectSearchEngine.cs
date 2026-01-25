@@ -22,6 +22,7 @@ namespace ObjectSearch
         private Dictionary<object, string> _obj2id = new Dictionary<object, string>();
 
         private Lucene.Net.Store.Directory _directory;
+        private IndexSearcher _searcher;
 
         public ObjectSearchEngine(Analyzer? analyzer = null)
         {
@@ -30,7 +31,15 @@ namespace ObjectSearch
             QueryParser = new StandardQueryParser(Analyzer);
         }
 
-        public IndexSearcher? Searcher { get; private set; }
+        public IndexSearcher? Searcher
+        {
+            get
+            {
+                lock (_directory)
+                    return _searcher;
+            }
+        }
+
 
         public Analyzer Analyzer { get; private set; }
 
@@ -107,7 +116,7 @@ namespace ObjectSearch
                     writer.AddDocuments(docs);
                 }
 
-                Searcher = new IndexSearcher(DirectoryReader.Open(_directory));
+                _searcher = new IndexSearcher(DirectoryReader.Open(_directory));
             }
             return this;
         }
@@ -181,7 +190,7 @@ namespace ObjectSearch
                     }
                 }
 
-                Searcher = new IndexSearcher(DirectoryReader.Open(_directory));
+                _searcher = new IndexSearcher(DirectoryReader.Open(_directory));
             }
             return this;
         }
@@ -217,7 +226,7 @@ namespace ObjectSearch
                     });
                 }
 
-                Searcher = new IndexSearcher(DirectoryReader.Open(_directory));
+                _searcher = new IndexSearcher(DirectoryReader.Open(_directory));
             }
             return this;
         }
